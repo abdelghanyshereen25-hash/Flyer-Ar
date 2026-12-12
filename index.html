@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ar - الحل الأمثل لراحة تدوم</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root { --navy:#0a1f4d; --gold:#d9aa4f; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; color:#fff;
+    font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif;
+    background: radial-gradient(circle at 70% 10%, #1b3d86 0%, var(--navy) 45%, #050e26 100%);
+    display:flex; flex-direction:column; align-items:center;
+  }
+  header { text-align:center; padding:20px 16px 0; }
+  .logo { font-size:34px; font-weight:700; color:var(--gold); letter-spacing:1px; }
+  .logo small { display:block; font-size:10px; letter-spacing:2px; color:#cfd8ee; font-weight:400; }
+  h1 { margin:10px 0 2px; font-size:26px; }
+  h1 span { color:var(--gold); }
+  .sub { margin:0; color:#cfd8ee; font-size:15px; }
+  model-viewer { width:100%; max-width:560px; height:52vh; min-height:320px; --poster-color:transparent; background:transparent; }
+  .ar-btn {
+    position:absolute; bottom:14px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg,#f0c76e,#b98a2e); color:#0a1f4d;
+    border:0; border-radius:30px; padding:12px 26px; font-size:16px; font-weight:700;
+    font-family:inherit; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.4);
+  }
+  .features { list-style:none; margin:6px 0 0; padding:0 16px; width:100%; max-width:480px; }
+  .features li {
+    display:flex; align-items:center; gap:12px; margin:10px 0; padding:12px 16px;
+    background:rgba(255,255,255,.08); border-radius:40px; font-size:16px;
+  }
+  .features i { width:34px; height:34px; border:2px solid var(--gold); border-radius:50%;
+    display:grid; place-items:center; font-style:normal; color:var(--gold); }
+  footer { margin:18px 0 26px; color:var(--gold); font-size:18px; font-style:italic; }
+  #msg { font-size:13px; color:#cfd8ee; margin:4px 0; min-height:18px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Ar<small>SMARTER CHOICE FOR A HEALTHIER TOMORROW</small></div>
+  <h1>الحل الأمثل <span>لراحة تدوم</span></h1>
+  <p class="sub">فعالية عالية .. أمان مضمون</p>
+</header>
+
+<div style="position:relative;width:100%;max-width:560px;">
+  <model-viewer id="mv" camera-controls auto-rotate shadow-intensity="1" exposure="1.1"
+    ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" alt="كبسولة Ar ثلاثية الأبعاد">
+    <button slot="ar-button" class="ar-btn">شاهدها في مكانك (AR)</button>
+  </model-viewer>
+</div>
+<div id="msg">جاري تحميل المجسم...</div>
+
+<ul class="features">
+  <li><i>✓</i> يعزز المناعة</li>
+  <li><i>⚡</i> يمنحك الطاقة والنشاط</li>
+  <li><i>❀</i> لطمأنينة وصحة أفضل</li>
+</ul>
+<footer>لأن صحتك تهمنا</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+// ---------- بناء الكبسولة ----------
+const R = 0.5, L = 0.7;
+function halfCapsule(color) {
+  const pts = [new THREE.Vector2(R, 0), new THREE.Vector2(R, L)];
+  for (let i = 1; i <= 16; i++) {
+    const a = (i / 16) * Math.PI / 2;
+    pts.push(new THREE.Vector2(R * Math.cos(a), L + R * Math.sin(a)));
+  }
+  const mat = new THREE.MeshStandardMaterial({
+    color, metalness: 0.15, roughness: 0.18, side: THREE.DoubleSide
+  });
+  return new THREE.Mesh(new THREE.LatheGeometry(pts, 48), mat);
+}
+
+const group = new THREE.Group();
+
+const blue = halfCapsule(0x1747c9);        // النصف الأزرق (فوق)
+blue.position.y = 0.35;
+group.add(blue);
+
+const white = halfCapsule(0xf4f6fa);       // النصف الأبيض (تحت)
+white.rotation.x = Math.PI;
+white.position.y = -0.35;
+group.add(white);
+
+// حلقة ذهبية
+const ring = new THREE.Mesh(
+  new THREE.TorusGeometry(R + 0.02, 0.035, 16, 64),
+  new THREE.MeshStandardMaterial({ color: 0xd9aa4f, metalness: 1, roughness: 0.25 })
+);
+ring.rotation.x = Math.PI / 2;
+group.add(ring);
+
+// أقراص بيضاء حوالين الكبسولة
+const tabMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+const tabs = [[0.95, 0.9, 0.3], [-0.9, 0.2, 0.5], [0.85, -0.7, -0.4], [-0.8, -1.0, -0.3], [0.2, -1.5, 0.6]];
+tabs.forEach(([x, y, z], i) => {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.07, 32), tabMat);
+  t.position.set(x, y, z);
+  t.rotation.set(i * 0.9, 0, i * 0.7);
+  group.add(t);
+});
+
+group.rotation.z = 0.5;      // ميل بسيط
+group.scale.setScalar(0.09); // حجم واقعي تقريبًا في AR (حوالي 20 سم)
+
+const scene = new THREE.Scene();
+scene.add(group);
+
+// ---------- تصدير GLB وتمريره للعارض ----------
+const mv = document.getElementById('mv');
+const msg = document.getElementById('msg');
+new GLTFExporter().parse(scene, (glb) => {
+  const blob = new Blob([glb], { type: 'model/gltf-binary' });
+  mv.src = URL.createObjectURL(blob);
+  msg.textContent = 'لفّ الكبسولة بإصبعك، واضغط الزر الذهبي لعرضها في مكانك';
+}, (e) => { msg.textContent = 'حصل خطأ في تحميل المجسم'; console.error(e); }, { binary: true });
+</script>
+</body>
+</html>
